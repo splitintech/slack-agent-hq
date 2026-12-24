@@ -30,11 +30,32 @@
   <a href="https://www.splitin.net/tech-stack/open-internal-tools/slack-agent-hq">www.splitin.net/tech-stack/open-internal-tools/slack-agent-hq</a>
 </p>
 
-<p align="center">
-  <img src="docs/brand/login-banner.webp" alt="SplitIn login welcome art">
-</p>
+**Route each project to the right Slack channel and keep follow-up work in its thread.**
 
-# Contributors and agents, in the same thread — not a new channel per bot
+![Local routing results showing the channel and first agent for five example requests](docs/screenshots/overview.png)
+
+*The protocol router evaluated the supplied example configuration locally. These are sample routes, not messages from a live workspace.*
+
+[Get started](#getting-started) · [Workspace setup](docs/WORKSPACE_SETUP.md) · [Examples](#use-cases) · [Handoffs](#handoff)
+
+## Check routing before connecting bots
+
+Use a project thread for a feature, incident or inbound request. Let the router select a domain, then involve only the specialists needed for that thread. The example domains are a useful place to test how team language maps to ownership.
+
+From the repository root after dependency installation, try the same lookup used by the routing tests.
+
+```sh
+node --input-type=module -e '
+import {loadHqConfig} from "./packages/protocol/src/config.ts";
+import {resolveDomain, channelName} from "./packages/protocol/src/routing.ts";
+const {domains} = loadHqConfig();
+for (const query of ["payments", "#ops-legal", "inbox"]) {
+  const d = resolveDomain(query, domains);
+  if (d) console.log(query, d.id, channelName(d), d.first_agent);
+}'
+```
+
+In the examples, **payments** routes to engineering while **#ops-legal** selects the legal domain. Review ambiguous terms, channel names and the first responder before live bootstrap. If replies multiply, check the watchdog and bot limits before adding another responder.
 
 One Slack **thread per project**, with `@Cursor`, `@Claude`, `@Codex`, and `@ChatGPT` as coding members plus taggable specialist bots (`@router`, `@triage`, `@ci`, `@inbox`, `@watchdog`).
 
@@ -81,18 +102,9 @@ Then:
 5. `npm run bootstrap -- --dry-run` then live bootstrap after you trust the token.
 6. `npm start` — `@router` plus any specialist whose token is set.
 
-Sparse checkout if you only want this product:
-
-```zsh
-git clone --filter=blob:none --sparse https://github.com/splitintech/slack-agent-hq.git
-cd open-internal-tools
-git sparse-checkout set slack-agent-hq
-cd slack-agent-hq
-```
-
 ## Who this folder is for
 
-Hub profile: [Who we want](https://github.com/splitintech/open-internal-tools#who-we-want) and [tech stack](https://github.com/splitintech/open-internal-tools#tech-stack). For this product specifically: TypeScript on Node 22.13+, Slack Bolt, Slack CLI, YAML, SQLite, vitest. Official `@Cursor` `@Claude` `@Codex` `@ChatGPT` apps plus MCP/CLI/API rows in `integrations.yaml`. Compose those instead of wrapping every vendor as a custom bot. Keep the process cheap enough for an indie laptop. Delegate to multiple agents in one thread; still be able to read and change the Bolt handlers without a model.
+This project uses TypeScript on Node 22.13+, Slack Bolt, Slack CLI, YAML, SQLite, vitest. Official `@Cursor` `@Claude` `@Codex` `@ChatGPT` apps plus MCP/CLI/API rows in `integrations.yaml`. Compose those instead of wrapping every vendor as a custom bot. Keep the process cheap enough for an indie laptop. Delegate to multiple agents in one thread; still be able to read and change the Bolt handlers without a model.
 
 ## Use cases
 
@@ -167,10 +179,6 @@ This folder is product-tech an individual contributor owns end to end. SplitIn e
 
 Own this product-tech end to end — or explore SplitIn tech careers — at **[https://www.splitin.net/careers-requests](https://www.splitin.net/careers-requests)**.
 
-<p align="center">
-  <img src="docs/brand/login-banner.webp" alt="SplitIn login welcome art">
-</p>
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
@@ -180,4 +188,4 @@ MIT. See [LICENSE](LICENSE).
 
 This product is maintained at [slack-agent-hq](https://github.com/splitintech/slack-agent-hq). Clone this repository and run the documented setup from its root. The npm/package and API identities are preserved. See [migration provenance](docs/migration.md) and [contributing](CONTRIBUTING.md).
 
-[Ideation Loop System](https://github.com/splitintech/ideation-loop-system) is a related, independently maintained product with its own prompt catalog and ideation workflow. Internal private workspace package names are preserved.
+[Ideation Loop System](https://github.com/splitintech/revolver) is a related, independently maintained product with its own prompt catalog and ideation workflow. Internal private workspace package names are preserved.
