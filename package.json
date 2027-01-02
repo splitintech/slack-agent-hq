@@ -25,7 +25,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:migration": "python3 scripts/check-migration.py",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "inbox:jobs": "tsx apps/inbox/src/operator.ts"
   },
   "devDependencies": {
     "@types/node": "^24.3.0",

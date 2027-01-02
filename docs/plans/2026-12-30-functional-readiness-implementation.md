@@ -1,6 +1,6 @@
 # slack-agent-hq implementation and acceptance plan
 
-30 December 2026 · Proposed work · [Functional readiness audit](https://github.com/splitintech/slack-agent-hq/blob/b15569382f6b01bcc06578ed0e28af76e756b028/docs/audits/2026-12-30-functional-readiness.md) · [Planning baseline](https://github.com/splitintech/slack-agent-hq/commit/b15569382f6b01bcc06578ed0e28af76e756b028).
+30 December 2026 · Implementation and acceptance · [Functional readiness audit](https://github.com/splitintech/slack-agent-hq/blob/b15569382f6b01bcc06578ed0e28af76e756b028/docs/audits/2026-12-30-functional-readiness.md) · [Planning baseline](https://github.com/splitintech/slack-agent-hq/commit/b15569382f6b01bcc06578ed0e28af76e756b028).
 
 **Starting point.** The self-hosted router passes local routing tests. Real Slack and agent-provider operation still needs acceptance.
 
@@ -46,6 +46,18 @@ Replay a previously delivered event, disconnect and reconnect the Slack receiver
 Have a second operator install the tested workspace profile and verify routing, logs, missing credentials and the shutdown path. Remove test subscriptions or credentials after the trial.
 
 **Acceptance.** The operator can tell a routing success from an external job success and can disable an unavailable specialist without dropping unrelated projects.
+
+## Qualification on 1 January 2027
+
+| Step | Implementation and evidence | Remaining live acceptance |
+| --- | --- | --- |
+| 1. Route table | An optional workspace profile binds the router project's configured domain, exact channel ID, requesters and CLI specialist. The two-project fixture checks an unknown action, an unrelated thread, an unauthorized user and an unrelated channel. Receipts carry stable job IDs derived from workspace, channel and message timestamp. | The workspace owner supplies the disposable workspace and channel mappings. |
+| 2. Slack installation and events | The fixture exercises signed HTTP Events API requests through Bolt and opens both project threads through the router's actual slash-command handler. It rejects a bad signature, ignores bot mentions and preserves the original channel and thread. Production Socket Mode is documented. | Install the two apps in Slack and qualify a Slack-delivered mention and the socket connection. |
+| 3. Specialist completion | The inbox runs an operator-configured subprocess with JSON stdin, bounded runtime and output, and a fixed executable and argument vector. The fixture compares the Slack event ID and message timestamp, project ID, job ID, stored result and single original-thread reply timestamp. | The workspace owner and specialist owners qualify the external integrations they enable, including each vendor separately. |
+| 4. Recovery | The fixture kills the inbox process after Slack accepts a post with a lost receipt, restarts the router receiver and inbox, and replays both the same event and the same message under a different event ID. The worker reconciles the existing reply in the original thread. An unavailable executable yields a recorded status while the other project still runs. | Exercise disconnect and reconnect against Slack Socket Mode and the chosen workspace's history scope. |
+| 5. Handoff | The protocol test repeats in a fresh configuration and database under a second fixture identity. The operator can inspect the local receipts, disable a specialist, stop the worker and reconcile ambiguous replies using the [installation and recovery guide](../WORKSPACE_SETUP.md#7-optional-cli-specialists-in-project-threads). | A second human operator completes the disposable workspace install and revokes trial credentials. |
+
+The intake route also completed with an offline Qwen2.5 1.5B Instruct specialist served by llama.cpp on loopback. The fixture sent a synthetic record with quantity 5, recorded `Intake: 5` under `inbox-cec65bf3775b31211610db95`, and verified one reply in the original project thread. The cold CPU request hit the wrapper deadline. The warmed run completed within the configured 30-second specialist limit.
 
 ## Verification
 

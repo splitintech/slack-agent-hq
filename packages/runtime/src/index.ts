@@ -1,5 +1,5 @@
 import { App } from "@slack/bolt";
-import { allowPeerBots, loadHqConfig } from "@slack-agent-hq/protocol";
+import { allowPeerBots, loadHqConfig, type HqConfig } from "@slack-agent-hq/protocol";
 
 export type MentionEvent = {
   text?: string;
@@ -22,6 +22,7 @@ export function startMentionBot(args: {
   signingSecret: string;
   appToken?: string;
   botId: string;
+  config?: HqConfig;
   onMention: MentionHandler;
   onMessage?: (args: {
     event: {
@@ -39,7 +40,7 @@ export function startMentionBot(args: {
   if (!args.token || !args.signingSecret) {
     throw new Error(`${args.name} needs a bot token and signing secret`);
   }
-  const config = loadHqConfig();
+  const config = args.config ?? loadHqConfig();
   const allowlist = config.agents.map((a) => a.slack_user_id).filter(Boolean);
   const app = new App({
     token: args.token,
