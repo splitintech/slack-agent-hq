@@ -1,4 +1,4 @@
-import { App } from "@slack/bolt";
+import { App, type AppOptions } from "@slack/bolt";
 import {
   HUMAN_ACK_KINDS,
   allowPeerBots,
@@ -38,7 +38,7 @@ function threadOf(command: object): string | undefined {
     : undefined;
 }
 
-export function createRouterApp(config: HqConfig, store: ProjectStore) {
+export function createRouterApp(config: HqConfig, store: ProjectStore, clientOptions?: AppOptions["clientOptions"]) {
   const token = env("SLACK_BOT_TOKEN");
   const signingSecret = env("SLACK_SIGNING_SECRET");
   const appToken = env("SLACK_APP_TOKEN");
@@ -52,10 +52,12 @@ export function createRouterApp(config: HqConfig, store: ProjectStore) {
     signingSecret,
     socketMode: Boolean(appToken),
     appToken: appToken || undefined,
+    clientOptions,
   });
 
   const peerAllowlist = config.agents.map((a) => a.slack_user_id).filter(Boolean);
   const ideate = config.domains.find((d) => d.id === "ideate");
+  const inboxUser = config.agents.find((agent) => agent.handle === "inbox")?.slack_user_id;
   let ideateChannelId: string | null = null;
 
   async function resolveIdeateChannel(client: App["client"]): Promise<string | null> {
@@ -546,6 +548,13 @@ export function createRouterApp(config: HqConfig, store: ProjectStore) {
     if (msg.subtype && msg.subtype !== "bot_message") return;
     if (!allowPeerBots(msg, botId, peerAllowlist)) return;
     if (!msg.channel) return;
+
+    // Inbox task text and results may contain strings that look like router commands.
+    const text = msg.text?.trimStart() ?? "";
+    if ((isAnyBot(msg) && /^inbox-[a-f0-9]{24} · /.test(text))
+      || (inboxUser && text.startsWith(`<@${inboxUser}>`) && /^\s+run\s+/i.test(text.slice(inboxUser.length + 3)))) {
+      return;
+    }
 
     const threadTs = msg.thread_ts;
     const inThread = Boolean(threadTs && threadTs !== msg.ts);

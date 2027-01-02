@@ -1,0 +1,23 @@
+# Optional. Copy to config/specialists.yaml. Replace these placeholders before use.
+# Use the same exact channel ID in each corresponding domains.yaml entry.
+team_id: TWORKSPACE
+routes:
+  - channel: CENGINEERING
+    domain: eng
+    specialist: engineering
+    user_ids: [UOPERATOR]
+  - channel: COPERATIONS
+    domain: inbox
+    specialist: intake
+    user_ids: [UOPERATOR]
+specialists:
+  engineering:
+    enabled: false
+    executable: /usr/bin/jq
+    args: [-r, '"Engineering received: " + .task']
+    timeout_ms: 3000
+  intake:
+    enabled: false
+    executable: /usr/bin/jq
+    args: [-r, '"Intake received: " + .task']
+    timeout_ms: 3000

@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadHqConfig, productRoot, SPECIALIST_LOOP_KINDS } from "@slack-agent-hq/protocol";
+import { loadInboxProfile } from "../apps/inbox/src/profile.ts";
+import { loadDotEnv } from "./load-env.ts";
 
 export type Phase0Check = { id: string; ok: boolean; detail: string };
 
@@ -35,6 +37,22 @@ function fileOk(root: string, rel: string): Phase0Check {
 export function checkPhase0Code(root = productRoot()): Phase0Check[] {
   const checks: Phase0Check[] = [];
   const cfg = loadHqConfig(root);
+  try {
+    const specialists = loadInboxProfile(cfg, root);
+    checks.push({
+      id: "inbox.specialists",
+      ok: true,
+      detail: specialists
+        ? specialists.routes.map(({ domain, channel, specialist }) => `${domain} → ${channel} → ${specialist}`).join(", ") || "no specialist routes enabled"
+        : "optional profile absent (intake guidance mode)",
+    });
+  } catch (error) {
+    checks.push({
+      id: "inbox.specialists",
+      ok: false,
+      detail: error instanceof Error ? error.message : "invalid specialist profile",
+    });
+  }
   const ideate = cfg.domains.find((d) => d.id === "ideate");
   checks.push({
     id: "domain.ideate",
@@ -119,7 +137,7 @@ export function checkPhase0Code(root = productRoot()): Phase0Check[] {
 
 export function checkPhase0Live(): Phase0Check[] {
   const token = process.env.SLACK_BOT_TOKEN ?? "";
-  return [
+  const checks: Phase0Check[] = [
     {
       id: "live.slack_bot_token",
       ok: Boolean(token),
@@ -128,6 +146,17 @@ export function checkPhase0Live(): Phase0Check[] {
         : "unset. Live #ideate create needs `slack login` then npm run bootstrap",
     },
   ];
+  const dir = process.env.CONFIG_DIR ?? join(productRoot(), "config");
+  if (existsSync(join(dir, "specialists.yaml"))) {
+    for (const name of ["INBOX_SLACK_BOT_TOKEN", "INBOX_SLACK_APP_TOKEN"]) {
+      checks.push({
+        id: `live.${name.toLowerCase()}`,
+        ok: Boolean(process.env[name]),
+        detail: process.env[name] ? "set; check the installed app and channel membership" : "unset",
+      });
+    }
+  }
+  return checks;
 }
 
 export function formatPhase0Report(code: Phase0Check[], live: Phase0Check[]): { ok: boolean; text: string } {
@@ -147,6 +176,7 @@ export function formatPhase0Report(code: Phase0Check[], live: Phase0Check[]): { 
 }
 
 function main() {
+  loadDotEnv();
   const code = checkPhase0Code();
   const live = checkPhase0Live();
   const report = formatPhase0Report(code, live);

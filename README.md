@@ -130,7 +130,7 @@ Eleven ways developers integrate this HQ into a Slack workspace:
 | `@Cursor` `@Claude` `@Codex` `@ChatGPT` | Official Slack apps. Not wrapped. Ideate order: ChatGPT → Codex → Cursor → Claude |
 | `@triage` | Stale threads, memory-nag, vendor SLA |
 | `@ci` | CI mention; GitHub failures; weekday seo-drift nag |
-| `@inbox` | Optional Gmail/Zoho intake (Slackbot MCP is the tool layer) |
+| `@inbox` | Optional Gmail/Zoho intake and [configured CLI specialist jobs](docs/WORKSPACE_SETUP.md#7-optional-cli-specialists-in-project-threads) |
 | `@watchdog` | Bot-post rate cap, log-nag, budget trip. Never opens a thread |
 
 One Slack app = one bot user, so every specialist is a real `@mention`.
