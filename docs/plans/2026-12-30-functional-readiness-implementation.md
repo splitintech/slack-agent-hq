@@ -57,6 +57,8 @@ Have a second operator install the tested workspace profile and verify routing, 
 | 4. Recovery | The fixture kills the inbox process after Slack accepts a post with a lost receipt, restarts the router receiver and inbox, and replays both the same event and the same message under a different event ID. The worker reconciles the existing reply in the original thread. An unavailable executable yields a recorded status while the other project still runs. | Exercise disconnect and reconnect against Slack Socket Mode and the chosen workspace's history scope. |
 | 5. Handoff | The protocol test repeats in a fresh configuration and database under a second fixture identity. The operator can inspect the local receipts, disable a specialist, stop the worker and reconcile ambiguous replies using the [installation and recovery guide](../WORKSPACE_SETUP.md#7-optional-cli-specialists-in-project-threads). | A second human operator completes the disposable workspace install and revokes trial credentials. |
 
+The intake route also completed with an offline Qwen2.5 1.5B Instruct specialist served by llama.cpp on loopback. The fixture sent a synthetic record with quantity 5, recorded `Intake: 5` under `inbox-cec65bf3775b31211610db95`, and verified one reply in the original project thread. The cold CPU request hit the wrapper deadline. The warmed run completed within the configured 30-second specialist limit.
+
 ## Verification
 
 - Run local routing and protocol fixtures. `npm test`.
