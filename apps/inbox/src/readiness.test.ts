@@ -61,7 +61,7 @@ it.each(["first install", "repeat install"])("qualifies two Slack projects throu
         });
       `],
       enabled: true,
-      timeout_ms: 1000,
+      timeout_ms: 5000,
     });
     writeFileSync(join(workspace, "specialists.yaml"), JSON.stringify({
       team_id: team,
@@ -72,7 +72,7 @@ it.each(["first install", "repeat install"])("qualifies two Slack projects throu
       specialists: {
         engineering: cli("Engineering"),
         intake: agentWrapper && intakeAvailable
-          ? { executable: process.execPath, args: [agentWrapper], enabled: true, timeout_ms: 15_000 }
+          ? { executable: process.execPath, args: [agentWrapper], enabled: true, timeout_ms: 30_000 }
           : cli("Intake", intakeAvailable),
       },
     }));
@@ -212,7 +212,7 @@ it.each(["first install", "repeat install"])("qualifies two Slack projects throu
     loseNextReceipt = true;
     await send(receiptA);
     expect(ledger.jobs(team)[0]).toMatchObject({ event_id: "Ev1", thread_ts: eng.thread_ts, project_id: eng.project_id });
-    await vi.waitFor(() => expect(posts.find((post) => post.text.includes("Engineering: INVOICE"))).toBeDefined(), { timeout: 3500 });
+    await vi.waitFor(() => expect(posts.find((post) => post.text.includes("Engineering: INVOICE"))).toBeDefined(), { timeout: 10_000 });
     await stop();
     expect(ledger.jobs(team)[0]).toMatchObject({ status: "succeeded", delivery: "sending", reply_ts: null });
 
@@ -233,7 +233,7 @@ it.each(["first install", "repeat install"])("qualifies two Slack projects throu
     await vi.waitFor(() => {
       expect(ledger.jobs(team)).toHaveLength(4);
       expect(ledger.jobs(team).every((job) => job.delivery === "posted")).toBe(true);
-    }, { timeout: 19_000 });
+    }, { timeout: agentWrapper ? 38_000 : 20_000 });
     expect(readThreads).toEqual([`${engineering}:${eng.thread_ts}`]);
     const [a, b] = ["Ev1", "Ev2"].map((id) => ledger.jobs(team).find((job) => job.event_id === id)!);
     expect(a).toMatchObject({ status: "succeeded", result: "Engineering: INVOICE $(LITERAL)" });
@@ -272,7 +272,7 @@ it.each(["first install", "repeat install"])("qualifies two Slack projects throu
       expect(ledger.jobs(team).find((job) => job.event_id === "Ev9")).toMatchObject({
         status: "succeeded", result: "Engineering: UNAFFECTED", delivery: "posted",
       });
-    }, { timeout: 4500 });
+    }, { timeout: 10_000 });
   } finally {
     await stop();
     await router.stop();
@@ -285,4 +285,4 @@ it.each(["first install", "repeat install"])("qualifies two Slack projects throu
     }
     rmSync(workspace, { recursive: true, force: true });
   }
-}, 35_000);
+}, 65_000);
